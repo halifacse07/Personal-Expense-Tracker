@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>About Us | SpendWise</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #F4EFE9;
+            font-family: 'DM Sans', sans-serif;
+            color: #263B36;
+            line-height: 1.6;
+
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* NAVIGATION BAR */
+
+        .navbar {
+            width: 100%;
+            min-height: 70px;
+            padding: 11px 7%;
+            background: #103C35;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 29px;
+            font-weight: 700;
+            color: #CBA96B;
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: white;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #CBA96B;
+        }
+
+        .nav-links .btn {
+            display: inline-block;
+            background: #CBA96B;
+            color: #103C35;
+            padding: 11px 24px;
+            border-radius: 7px;
+        }
+
+        .nav-links .btn:hover {
+            color: #103C35;
+            background: #E0BD7C;
+        }
+
+        /* ABOUT HERO SECTION */
+
+        .about-hero {
+            width: 100%;
+            padding: 20px 20px 45px;
+            background: #D9D1BE;
+            text-align: center;
+        }
+
+        .about-small-title {
+            color: #A98B56;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            line-height: 1.3;
+            margin-bottom: 18px;
+        }
+
+        .about-hero h1 {
+            font-family: 'Playfair Display', serif;
+            color: #103C35;
+            font-size: 36px;
+            line-height: 1.3;
+            margin-bottom: 15px;
+        }
+
+        .about-description {
+            max-width: 730px;
+            margin: 0 auto;
+            color: #5F6B64;
+            font-size: 15.5px;
+            line-height: 1.95;
+        }
+
+        /* GREEN CTA SECTION */
+
+        .about-cta {
+            width: 86%;
+            min-height: 267px;
+
+            margin: 45px auto 20px;
+            padding: 40px 20px;
+
+            background: #103C35;
+            border-radius: 15px;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+
+            text-align: center;
+            color: white;
+        }
+
+        .about-cta h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 34px;
+            line-height: 1.2;
+            color: white;
+            margin-bottom: 18px;
+        }
+
+        .about-cta p {
+            color: #E8EEE9;
+            font-size: 16px;
+            margin-bottom: 24px;
+        }
+
+        .cta-btn {
+            display: inline-block;
+            background: #CBA96B;
+            color: #103C35;
+
+            padding: 10px 24px;
+            border-radius: 7px;
+
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+
+            transition: 0.3s;
+        }
+
+        .cta-btn:hover {
+            background: #E0BD7C;
+        }
+
+        /* FOOTER */
+
+        .site-footer {
+            width: 100%;
+            padding: 16px;
+            background: #103C35;
+            text-align: center;
+            margin-top: auto;
+        }
+
+        .site-footer p {
+            color: white;
+            font-size: 13px;
+        }
+
+        /* MOBILE RESPONSIVE */
+
+        @media (max-width: 650px) {
+            .navbar {
+                flex-direction: column;
+                gap: 14px;
+                padding: 16px 12px;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 14px;
+            }
+
+            .about-hero {
+                padding: 35px 18px 40px;
+            }
+
+            .about-hero h1 {
+                font-size: 29px;
+            }
+
+            .about-description {
+                font-size: 14px;
+                line-height: 1.7;
+            }
+
+            .about-cta {
+                width: 92%;
+                min-height: 200px;
+                margin: 30px auto 25px;
+                padding: 30px 15px;
+            }
+
+            .about-cta h2 {
+                font-size: 27px;
+            }
+
+            .about-cta p {
+                font-size: 14px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+
+    <nav class="navbar">
+
+        <a href="index.html" class="logo">
+            Spend<span>Wise.</span>
+        </a>
+
+        <ul class="nav-links">
+
+            <li>
+                <a href="index.html">Home</a>
+            </li>
+
+            <li>
+                <a href="about.html" class="active">About</a>
+            </li>
+
+            <li>
+                <a href="features.html">Features</a>
+            </li>
+
+            <li>
+                <a href="login.html">Login</a>
+            </li>
+
+            <li>
+                <a href="login.html#register" class="btn">Get Started</a>
+            </li>
+
+        </ul>
+
+    </nav>
+
+
+    <!-- ABOUT CONTENT -->
+
+    <section class="about-hero">
+
+        <p class="about-small-title">
+            ABOUT SPENDWISE
+        </p>
+
+        <h1>
+            Small Steps. Smarter Finances.
+        </h1>
+
+        <p class="about-description">
+            SpendWise is a personal finance management application
+            designed to make tracking money simple and organized.
+            Our goal is to help users understand where their money goes
+            and make more informed financial decisions.
+        </p>
+
+    </section>
+
+
+    <!-- CALL TO ACTION -->
+
+    <section class="about-cta">
+
+        <h2>
+            Ready to Take Control?
+        </h2>
+
+        <p>
+            Start organizing your money and make every rupee count.
+        </p>
+
+        <a href="login.html#register" class="cta-btn">
+            Create Your Account →
+        </a>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <footer class="site-footer">
+
+        <p>
+            © 2026 SpendWise. All Rights Reserved.
+        </p>
+
+    </footer>
+
+</body>
+</html>

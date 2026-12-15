@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>History | SpendWise</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .history {
+            flex: 1;
+            width: 100%;
+            padding: 30px 7% 40px;
+            background: var(--beige);
+        }
+
+        .history h1 {
+            font-family: 'Playfair Display', serif;
+            color: var(--green-dark);
+            font-size: 32px;
+            margin-bottom: 4px;
+        }
+
+        .history .subtitle {
+            color: var(--muted);
+            font-size: 15px;
+            margin-bottom: 20px;
+        }
+
+        .alert {
+            padding: 11px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+
+        .alert.success { background: #DCEFE5; color: #1C6655; }
+        .alert.error   { background: #F6DDD8; color: #B3402F; }
+
+        .panel {
+            background: var(--white);
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(16, 60, 53, 0.07);
+            margin-bottom: 20px;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: flex-end;
+        }
+
+        .filter-group label {
+            display: block;
+            color: var(--green-dark);
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            padding: 10px 12px;
+            min-width: 170px;
+            border: 1px solid #D5CFC0;
+            border-radius: 7px;
+            background: #FCFBF8;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .filter-group input:focus,
+        .filter-group select:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(28, 102, 85, 0.15);
+        }
+
+        .filters .btn {
+            padding: 11px 24px;
+            background: var(--green-dark);
+            color: var(--white);
+        }
+
+        .filters .btn:hover {
+            background: var(--green);
+        }
+
+        .reset-link {
+            color: var(--green);
+            font-size: 14px;
+            font-weight: 600;
+            padding: 11px 6px;
+        }
+
+        .reset-link:hover {
+            color: var(--gold);
+        }
+
+        .totals {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 26px;
+            margin-bottom: 14px;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .totals strong { font-size: 16px; }
+        .totals .in  strong { color: #1C6655; }
+        .totals .out strong { color: #B3402F; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th {
+            text-align: left;
+            color: var(--muted);
+            font-size: 12px;
+            letter-spacing: 1px;
+            padding: 8px 6px;
+            border-bottom: 2px solid #EFE9DC;
+        }
+
+        td {
+            padding: 11px 6px;
+            border-bottom: 1px solid #EFE9DC;
+        }
+
+        td.amount { font-weight: 700; text-align: right; white-space: nowrap; }
+        th.amount { text-align: right; }
+        td.amount.income  { color: #1C6655; }
+        td.amount.expense { color: #B3402F; }
+
+        td.actions {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .row-btn {
+            display: inline-block;
+            padding: 5px 11px;
+            border: 1px solid var(--green-dark);
+            border-radius: 6px;
+            background: transparent;
+            color: var(--green-dark);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .row-btn:hover {
+            background: var(--green-dark);
+            color: var(--white);
+        }
+
+        .row-btn.delete {
+            border-color: #B3402F;
+            color: #B3402F;
+            margin-left: 4px;
+        }
+
+        .row-btn.delete:hover {
+            background: #B3402F;
+            color: var(--white);
+        }
+
+        .empty {
+            color: var(--muted);
+            padding: 24px 0;
+            text-align: center;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            margin-top: 18px;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .pagination .row-btn.disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        @media (max-width: 650px) {
+            .history { padding: 25px 14px 30px; }
+            .history h1 { font-size: 26px; }
+            .filter-group, .filter-group input, .filter-group select { width: 100%; }
+            .hide-mobile { display: none; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <a href="index.html" class="logo">
+            Spend<span>Wise.</span>
+        </a>
+
+        <ul class="nav-links">
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="history.html" class="active">History</a></li>
+            <li><a href="reports.html">Reports</a></li>
+            <li><a href="profile.html">Profile</a></li>
+            <li><a href="#" id="logoutBtn" class="btn">Logout</a></li>
+        </ul>
+
+    </nav>
+
+    <section class="history">
+
+        <h1>Transaction History</h1>
+        <p class="subtitle">See all your income and expenses. Use the filters to find any record.</p>
+
+        <div id="alertContainer"></div>
+
+        <!-- Filters -->
+        <div class="panel">
+            <form id="filterForm" class="filters">
+
+                <div class="filter-group">
+                    <label for="month">Month</label>
+                    <input type="month" id="month" name="month">
+                </div>
+
+                <div class="filter-group">
+                    <label for="type">Type</label>
+                    <select id="type" name="type">
+                        <option value="">All</option>
+                        <option value="income">Income</option>
+                        <option value="expense">Expense</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="category">Category</label>
+                    <select id="category" name="category">
+                        <option value="0">All</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn">Filter</button>
+                <a href="history.html" id="resetBtn" class="reset-link">Reset</a>
+
+            </form>
+        </div>
+
+        <!-- Results -->
+        <div class="panel">
+
+            <div class="totals" id="totalsBar"></div>
+            <div id="tableContainer"></div>
+            <div id="paginationContainer"></div>
+
+        </div>
+
+    </section>
+
+    <footer class="site-footer">
+
+        <p>
+            © 2026 SpendWise. All Rights Reserved.
+        </p>
+
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        const user = SpendWise.requireLogin();
+        if (user) {
+            SpendWise.bindLogout();
+
+            const PER_PAGE = 10;
+            const alertContainer = document.getElementById('alertContainer');
+            const monthInput = document.getElementById('month');
+            const typeSelect = document.getElementById('type');
+            const categorySelect = document.getElementById('category');
+
+            let currentPage = 1;
+
+            function showAlert(text, type) {
+                alertContainer.innerHTML = `<div class="alert ${type}">${SpendWise.escapeHtml(text)}</div>`;
+            }
+
+            const flash = SpendWise.popFlash();
+            if (flash) {
+                showAlert(flash.text, flash.type);
+            }
+
+            // Populate category dropdown
+            const categories = SpendWise.getCategories().sort((a, b) => {
+                if (a.type !== b.type) return a.type.localeCompare(b.type);
+                return a.name.localeCompare(b.name);
+            });
+            categories.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.id;
+                opt.textContent = `${c.name} (${c.type})`;
+                categorySelect.appendChild(opt);
+            });
+
+            function renderHistory() {
+                const fMonth = monthInput.value;
+                const fType = typeSelect.value;
+                const fCat = Number(categorySelect.value);
+
+                const allTxns = SpendWise.getUserTransactions(user.id);
+                const filtered = allTxns.filter(t => {
+                    if (fMonth && !t.date.startsWith(fMonth)) return false;
+                    if (fType && t.type !== fType) return false;
+                    if (fCat > 0 && Number(t.categoryId) !== fCat) return false;
+                    return true;
+                });
+
+                let income = 0;
+                let expense = 0;
+                filtered.forEach(t => {
+                    if (t.type === 'income') income += t.amount;
+                    else expense += t.amount;
+                });
+
+                document.getElementById('totalsBar').innerHTML = `
+                    <span><strong>${filtered.length}</strong> transactions</span>
+                    <span class="in">Income: <strong>${SpendWise.formatRupees(income)}</strong></span>
+                    <span class="out">Expenses: <strong>${SpendWise.formatRupees(expense)}</strong></span>
+                `;
+
+                const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+                if (currentPage > totalPages) currentPage = totalPages;
+                const start = (currentPage - 1) * PER_PAGE;
+                const pageRows = filtered.slice(start, start + PER_PAGE);
+
+                const tableContainer = document.getElementById('tableContainer');
+                const paginationContainer = document.getElementById('paginationContainer');
+
+                if (pageRows.length === 0) {
+                    tableContainer.innerHTML = '<p class="empty">No transactions found.</p>';
+                    paginationContainer.innerHTML = '';
+                    return;
+                }
+
+                const rowsHtml = pageRows.map(t => {
+                    const cat = SpendWise.getCategoryById(t.categoryId);
+                    const catName = cat ? cat.name : 'Unknown';
+                    const sign = t.type === 'income' ? '+' : '-';
+                    return `
+                        <tr>
+                            <td>${SpendWise.formatDate(t.date)}</td>
+                            <td>${SpendWise.escapeHtml(catName)}</td>
+                            <td class="hide-mobile">${SpendWise.escapeHtml(t.description)}</td>
+                            <td class="amount ${t.type}">${sign} ${SpendWise.formatRupees(t.amount)}</td>
+                            <td class="actions">
+                                <a href="edit_transaction.html?id=${t.id}&from=history" class="row-btn">Edit</a>
+                                <button type="button" class="row-btn delete" data-id="${t.id}">Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                tableContainer.innerHTML = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>DATE</th>
+                                <th>CATEGORY</th>
+                                <th class="hide-mobile">NOTE</th>
+                                <th class="amount">AMOUNT</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                `;
+
+                tableContainer.querySelectorAll('button.delete').forEach(btn => {
+                    btn.addEventListener('click', function () {
+                        if (confirm('Delete this transaction?')) {
+                            const res = SpendWise.deleteTransaction(user.id, this.dataset.id);
+                            showAlert(res.message, res.ok ? 'success' : 'error');
+                            renderHistory();
+                        }
+                    });
+                });
+
+                if (totalPages > 1) {
+                    paginationContainer.innerHTML = `
+                        <div class="pagination">
+                            <button type="button" id="prevPage" class="row-btn ${currentPage <= 1 ? 'disabled' : ''}">Previous</button>
+                            <span>Page ${currentPage} of ${totalPages}</span>
+                            <button type="button" id="nextPage" class="row-btn ${currentPage >= totalPages ? 'disabled' : ''}">Next</button>
+                        </div>
+                    `;
+                    document.getElementById('prevPage').addEventListener('click', function () {
+                        if (currentPage > 1) { currentPage--; renderHistory(); }
+                    });
+                    document.getElementById('nextPage').addEventListener('click', function () {
+                        if (currentPage < totalPages) { currentPage++; renderHistory(); }
+                    });
+                } else {
+                    paginationContainer.innerHTML = '';
+                }
+            }
+
+            document.getElementById('filterForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                currentPage = 1;
+                renderHistory();
+            });
+
+            document.getElementById('resetBtn').addEventListener('click', function (e) {
+                e.preventDefault();
+                monthInput.value = '';
+                typeSelect.value = '';
+                categorySelect.value = '0';
+                currentPage = 1;
+                renderHistory();
+            });
+
+            renderHistory();
+        }
+    </script>
+
+</body>
+</html>

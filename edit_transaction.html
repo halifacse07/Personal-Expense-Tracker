@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Transaction | SpendWise</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .edit-section {
+            flex: 1;
+            width: 100%;
+            padding: 35px 20px;
+            background: var(--beige);
+
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .panel {
+            width: 100%;
+            max-width: 430px;
+            background: var(--white);
+            padding: 26px 28px;
+            border-radius: 14px;
+            border-top: 4px solid var(--gold);
+            box-shadow: 0 8px 28px rgba(16, 60, 53, 0.12);
+        }
+
+        .panel h1 {
+            font-family: 'Playfair Display', serif;
+            color: var(--green-dark);
+            font-size: 26px;
+            margin-bottom: 16px;
+        }
+
+        .alert {
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 14px;
+            background: #F6DDD8;
+            color: #B3402F;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--green-dark);
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #D5CFC0;
+            border-radius: 7px;
+            background: #FCFBF8;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(28, 102, 85, 0.15);
+        }
+
+        .button-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 6px;
+        }
+
+        .button-row .btn {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+        }
+
+        .save-btn {
+            background: var(--green-dark);
+            color: var(--white);
+        }
+
+        .save-btn:hover {
+            background: var(--green);
+        }
+
+        .cancel-btn {
+            background: transparent;
+            color: var(--green-dark);
+            border: 2px solid var(--green-dark);
+        }
+
+        .cancel-btn:hover {
+            background: var(--green-dark);
+            color: var(--white);
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <a href="index.html" class="logo">
+            Spend<span>Wise.</span>
+        </a>
+
+        <ul class="nav-links">
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="history.html">History</a></li>
+            <li><a href="reports.html">Reports</a></li>
+            <li><a href="profile.html">Profile</a></li>
+            <li><a href="#" id="logoutBtn" class="btn">Logout</a></li>
+        </ul>
+
+    </nav>
+
+    <section class="edit-section">
+
+        <div class="panel">
+
+            <h1>Edit Transaction</h1>
+
+            <div id="alertContainer"></div>
+
+            <form id="editForm">
+
+                <div class="form-group">
+                    <label for="type">Type</label>
+                    <select id="type" name="type" required>
+                        <option value="expense">Expense</option>
+                        <option value="income">Income</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select id="category" name="category_id" required></select>
+                </div>
+
+                <div class="form-group">
+                    <label for="amount">Amount (₹)</label>
+                    <input type="number" id="amount" name="amount" min="0.01" step="0.01" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="date">Date</label>
+                    <input type="date" id="date" name="transaction_date" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Note (optional)</label>
+                    <input type="text" id="description" name="description" maxlength="255">
+                </div>
+
+                <div class="button-row">
+                    <button type="submit" class="btn save-btn">Save Changes</button>
+                    <a href="dashboard.html" id="cancelBtn" class="btn cancel-btn">Cancel</a>
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+    <footer class="site-footer">
+
+        <p>
+            © 2026 SpendWise. All Rights Reserved.
+        </p>
+
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        const user = SpendWise.requireLogin();
+        if (user) {
+            SpendWise.bindLogout();
+
+            const params = new URLSearchParams(window.location.search);
+            const txId = params.get('id');
+            const fromHistory = params.get('from') === 'history';
+            const backPage = fromHistory ? 'history.html' : 'dashboard.html';
+
+            document.getElementById('cancelBtn').href = backPage;
+
+            const tx = SpendWise.getTransactionById(user.id, txId);
+            if (!tx) {
+                SpendWise.setFlash('Transaction not found.', 'error');
+                window.location.href = backPage;
+            } else {
+                const categories = SpendWise.getCategories();
+                const typeSelect = document.getElementById('type');
+                const categorySelect = document.getElementById('category');
+                const alertContainer = document.getElementById('alertContainer');
+
+                typeSelect.value = tx.type;
+                document.getElementById('amount').value = tx.amount;
+                document.getElementById('date').value = tx.date;
+                document.getElementById('description').value = tx.description || '';
+
+                function fillCategories(selectedId) {
+                    categorySelect.innerHTML = '';
+                    categories
+                        .filter(c => c.type === typeSelect.value)
+                        .forEach(c => {
+                            const option = document.createElement('option');
+                            option.value = c.id;
+                            option.textContent = c.name;
+                            if (Number(c.id) === Number(selectedId)) {
+                                option.selected = true;
+                            }
+                            categorySelect.appendChild(option);
+                        });
+                }
+
+                typeSelect.addEventListener('change', function () { fillCategories(null); });
+                fillCategories(tx.categoryId);
+
+                document.getElementById('editForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    const res = SpendWise.updateTransaction(user.id, tx.id, {
+                        type: typeSelect.value,
+                        categoryId: categorySelect.value,
+                        amount: document.getElementById('amount').value,
+                        date: document.getElementById('date').value,
+                        description: document.getElementById('description').value
+                    });
+
+                    if (res.ok) {
+                        SpendWise.setFlash(res.message, 'success');
+                        window.location.href = backPage;
+                    } else {
+                        alertContainer.innerHTML = `<div class="alert">${SpendWise.escapeHtml(res.message)}</div>`;
+                    }
+                });
+            }
+        }
+    </script>
+
+</body>
+</html>

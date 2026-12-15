@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Reports | SpendWise</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .reports {
+            flex: 1;
+            width: 100%;
+            padding: 30px 7% 40px;
+            background: var(--beige);
+        }
+
+        .reports h1 {
+            font-family: 'Playfair Display', serif;
+            color: var(--green-dark);
+            font-size: 32px;
+            margin-bottom: 4px;
+        }
+
+        .reports .subtitle {
+            color: var(--muted);
+            font-size: 15px;
+            margin-bottom: 20px;
+        }
+
+        .panel {
+            background: var(--white);
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(16, 60, 53, 0.07);
+            margin-bottom: 20px;
+        }
+
+        .panel h2 {
+            font-family: 'Playfair Display', serif;
+            color: var(--green-dark);
+            font-size: 22px;
+            margin-bottom: 14px;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: flex-end;
+        }
+
+        .filter-group label {
+            display: block;
+            color: var(--green-dark);
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .filter-group input {
+            padding: 10px 12px;
+            min-width: 190px;
+            border: 1px solid #D5CFC0;
+            border-radius: 7px;
+            background: #FCFBF8;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .filter-group input:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(28, 102, 85, 0.15);
+        }
+
+        .filters .btn {
+            padding: 11px 24px;
+            background: var(--green-dark);
+            color: var(--white);
+        }
+
+        .filters .btn:hover {
+            background: var(--green);
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .summary-box {
+            background: var(--white);
+            padding: 18px 20px;
+            border-radius: 12px;
+            border-top: 4px solid var(--gold);
+            box-shadow: 0 5px 20px rgba(16, 60, 53, 0.07);
+        }
+
+        .summary-box span {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+
+        .summary-box strong {
+            display: block;
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            margin-top: 4px;
+            color: var(--green-dark);
+        }
+
+        .summary-box.income  strong { color: #1C6655; }
+        .summary-box.expense strong { color: #B3402F; }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .chart-box {
+            position: relative;
+            height: 320px;
+        }
+
+        .empty {
+            color: var(--muted);
+            padding: 40px 0;
+            text-align: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th {
+            text-align: left;
+            color: var(--muted);
+            font-size: 12px;
+            letter-spacing: 1px;
+            padding: 8px 6px;
+            border-bottom: 2px solid #EFE9DC;
+        }
+
+        td {
+            padding: 10px 6px;
+            border-bottom: 1px solid #EFE9DC;
+        }
+
+        th.num, td.num {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 900px) {
+            .summary { grid-template-columns: repeat(2, 1fr); }
+            .chart-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 650px) {
+            .reports { padding: 25px 14px 30px; }
+            .reports h1 { font-size: 26px; }
+            .summary { grid-template-columns: 1fr; }
+            .filter-group, .filter-group input { width: 100%; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <a href="index.html" class="logo">
+            Spend<span>Wise.</span>
+        </a>
+
+        <ul class="nav-links">
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="history.html">History</a></li>
+            <li><a href="reports.html" class="active">Reports</a></li>
+            <li><a href="profile.html">Profile</a></li>
+            <li><a href="#" id="logoutBtn" class="btn">Logout</a></li>
+        </ul>
+
+    </nav>
+
+    <section class="reports">
+
+        <h1>Reports</h1>
+        <p class="subtitle">See where your money goes. Pick a month to view its report.</p>
+
+        <!-- Month filter -->
+        <div class="panel">
+            <form id="reportFilterForm" class="filters">
+                <div class="filter-group">
+                    <label for="month">Month</label>
+                    <input type="month" id="month" name="month" required>
+                </div>
+                <button type="submit" class="btn">Show Report</button>
+            </form>
+        </div>
+
+        <!-- 4 cards -->
+        <div class="summary">
+            <div class="summary-box income">
+                <span>INCOME</span>
+                <strong id="repIncome">₹0.00</strong>
+            </div>
+            <div class="summary-box expense">
+                <span>EXPENSES</span>
+                <strong id="repExpense">₹0.00</strong>
+            </div>
+            <div class="summary-box">
+                <span>SAVINGS</span>
+                <strong id="repSavings">₹0.00</strong>
+            </div>
+            <div class="summary-box">
+                <span>TOP SPENDING</span>
+                <strong id="repTop">-</strong>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="chart-grid">
+
+            <div class="panel">
+                <h2>Spending by Category</h2>
+                <div id="categoryChartWrapper"></div>
+            </div>
+
+            <div class="panel">
+                <h2 id="yearChartHeading">Income vs Expenses</h2>
+                <div class="chart-box">
+                    <canvas id="yearChart"></canvas>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Category breakdown table -->
+        <div id="breakdownContainer"></div>
+
+    </section>
+
+    <footer class="site-footer">
+
+        <p>
+            © 2026 SpendWise. All Rights Reserved.
+        </p>
+
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="app.js"></script>
+    <script>
+        const user = SpendWise.requireLogin();
+        if (user) {
+            SpendWise.bindLogout();
+
+            const monthInput = document.getElementById('month');
+            monthInput.value = SpendWise.currentMonthISO();
+
+            let pieChartInstance = null;
+            let barChartInstance = null;
+
+            function rupeeShort(value) {
+                return '₹' + Number(value).toLocaleString('en-IN');
+            }
+
+            function renderReport() {
+                const selectedMonth = monthInput.value || SpendWise.currentMonthISO();
+                const year = Number(selectedMonth.slice(0, 4));
+                const monthNum = Number(selectedMonth.slice(5, 7));
+
+                const allTxns = SpendWise.getUserTransactions(user.id);
+
+                // 1. Category expenses for selected month
+                const catMap = {};
+                allTxns.forEach(t => {
+                    if (t.type === 'expense' && t.date.startsWith(selectedMonth)) {
+                        const cat = SpendWise.getCategoryById(t.categoryId);
+                        const name = cat ? cat.name : 'Unknown';
+                        catMap[name] = (catMap[name] || 0) + t.amount;
+                    }
+                });
+
+                const byCategory = Object.entries(catMap)
+                    .map(([name, total]) => ({ name, total }))
+                    .sort((a, b) => b.total - a.total);
+
+                const categoryTotal = byCategory.reduce((acc, r) => acc + r.total, 0);
+
+                // 2. Income & expenses per month for selected year
+                const incomeByMonth = new Array(12).fill(0);
+                const expenseByMonth = new Array(12).fill(0);
+
+                allTxns.forEach(t => {
+                    const tYear = Number(t.date.slice(0, 4));
+                    const tMonth = Number(t.date.slice(5, 7)) - 1;
+                    if (tYear === year && tMonth >= 0 && tMonth < 12) {
+                        if (t.type === 'income') incomeByMonth[tMonth] += t.amount;
+                        else expenseByMonth[tMonth] += t.amount;
+                    }
+                });
+
+                const monthIncome = incomeByMonth[monthNum - 1] || 0;
+                const monthExpense = expenseByMonth[monthNum - 1] || 0;
+                const savings = monthIncome - monthExpense;
+                const topCategory = byCategory.length > 0 ? byCategory[0].name : '-';
+
+                document.getElementById('repIncome').textContent = SpendWise.formatRupees(monthIncome);
+                document.getElementById('repExpense').textContent = SpendWise.formatRupees(monthExpense);
+                document.getElementById('repSavings').textContent = SpendWise.formatRupees(savings);
+                document.getElementById('repTop').textContent = topCategory;
+                document.getElementById('yearChartHeading').textContent = `Income vs Expenses in ${year}`;
+
+                // Doughnut chart
+                if (pieChartInstance) {
+                    pieChartInstance.destroy();
+                    pieChartInstance = null;
+                }
+
+                const catWrapper = document.getElementById('categoryChartWrapper');
+                if (byCategory.length === 0) {
+                    const monthLabel = SpendWise.formatMonthYear(year, monthNum - 1);
+                    catWrapper.innerHTML = `<p class="empty">No expenses in ${monthLabel}.</p>`;
+                } else {
+                    catWrapper.innerHTML = '<div class="chart-box"><canvas id="categoryChart"></canvas></div>';
+                    const ctx = document.getElementById('categoryChart');
+                    pieChartInstance = new Chart(ctx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: byCategory.map(r => r.name),
+                            datasets: [{
+                                data: byCategory.map(r => r.total),
+                                backgroundColor: [
+                                    '#103C35', '#CBA96B', '#1C6655', '#A98B56', '#4F8F7C',
+                                    '#E0BD7C', '#7FB5A3', '#8C6D3A', '#2F5D54', '#C9D8D2'
+                                ],
+                                borderWidth: 2,
+                                borderColor: '#FFFFFF'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { position: 'bottom' },
+                                tooltip: {
+                                    callbacks: {
+                                        label: ctx => ' ' + ctx.label + ': ' + rupeeShort(ctx.parsed)
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+
+                // Bar chart
+                if (barChartInstance) {
+                    barChartInstance.destroy();
+                }
+                barChartInstance = new Chart(document.getElementById('yearChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                        datasets: [
+                            { label: 'Income',   data: incomeByMonth,  backgroundColor: '#1C6655', borderRadius: 4 },
+                            { label: 'Expenses', data: expenseByMonth, backgroundColor: '#B3402F', borderRadius: 4 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { callback: value => rupeeShort(value) }
+                            }
+                        },
+                        plugins: {
+                            legend: { position: 'bottom' },
+                            tooltip: {
+                                callbacks: {
+                                    label: ctx => ' ' + ctx.dataset.label + ': ' + rupeeShort(ctx.parsed.y)
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // Category breakdown table
+                const breakdownContainer = document.getElementById('breakdownContainer');
+                if (byCategory.length > 0) {
+                    const rows = byCategory.map(r => `
+                        <tr>
+                            <td>${SpendWise.escapeHtml(r.name)}</td>
+                            <td class="num">${SpendWise.formatRupees(r.total)}</td>
+                            <td class="num">${Math.round((r.total / categoryTotal) * 100)}%</td>
+                        </tr>
+                    `).join('');
+
+                    breakdownContainer.innerHTML = `
+                        <div class="panel">
+                            <h2>Category Breakdown</h2>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>CATEGORY</th>
+                                        <th class="num">AMOUNT</th>
+                                        <th class="num">SHARE</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${rows}</tbody>
+                            </table>
+                        </div>
+                    `;
+                } else {
+                    breakdownContainer.innerHTML = '';
+                }
+            }
+
+            document.getElementById('reportFilterForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                renderReport();
+            });
+
+            renderReport();
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,170 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+
+/* ============================================
+   SPENDWISE - COMMON STYLES (all pages)
+   ============================================ */
+
+:root {
+    --green-dark: #103C35;
+    --green: #1C6655;
+    --gold: #CBA96B;
+    --gold-light: #E0BD7C;
+    --cream: #F4EFE9;
+    --beige: #D9D1BE;
+    --white: #FFFFFF;
+    --text: #263B36;
+    --muted: #5F6B64;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    line-height: 1.6;
+
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* ---------- NAVIGATION BAR ---------- */
+
+.navbar {
+    width: 100%;
+    min-height: 70px;
+    padding: 11px 7%;
+    background: var(--green-dark);
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 29px;
+    font-weight: 700;
+    color: var(--gold);
+}
+
+.logo span {
+    color: var(--white);
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    list-style: none;
+}
+
+.nav-links a {
+    color: var(--white);
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.nav-links a:hover {
+    color: var(--gold);
+}
+
+.nav-links .btn {
+    padding: 11px 24px;
+}
+
+.nav-links .btn:hover {
+    color: var(--green-dark);
+}
+
+/* ---------- GOLD BUTTON ---------- */
+
+.btn {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--green-dark);
+    padding: 10px 24px;
+    border-radius: 7px;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn:hover {
+    background: var(--gold-light);
+}
+
+/* ---------- COMMON SECTION HELPERS ---------- */
+
+.container {
+    width: 86%;
+    max-width: 1150px;
+    margin: auto;
+    padding: 40px 0;
+}
+
+.section-title {
+    font-family: 'Playfair Display', serif;
+    color: var(--green-dark);
+    font-size: 32px;
+    margin-bottom: 18px;
+}
+
+.card {
+    background: var(--white);
+    padding: 28px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(16, 60, 53, 0.07);
+}
+
+/* ---------- FOOTER ---------- */
+
+.site-footer {
+    width: 100%;
+    padding: 16px;
+    background: var(--green-dark);
+    text-align: center;
+    margin-top: auto;
+}
+
+.site-footer p {
+    color: var(--white);
+    font-size: 13px;
+}
+
+/* ---------- MOBILE RESPONSIVE ---------- */
+
+@media (max-width: 650px) {
+    .navbar {
+        flex-direction: column;
+        gap: 14px;
+        padding: 16px 12px;
+    }
+
+    .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 14px;
+    }
+
+    .container {
+        width: 92%;
+    }
+
+    .section-title {
+        font-size: 26px;
+    }
+}

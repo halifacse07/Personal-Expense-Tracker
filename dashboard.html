@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | SpendWise</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .dashboard {
+            flex: 1;
+            width: 100%;
+            padding: 30px 7% 40px;
+            background: var(--beige);
+        }
+
+        .dashboard h1 {
+            font-family: 'Playfair Display', serif;
+            color: var(--green-dark);
+            font-size: 32px;
+            margin-bottom: 4px;
+        }
+
+        .dashboard .subtitle {
+            color: var(--muted);
+            font-size: 15px;
+            margin-bottom: 20px;
+        }
+
+        .alert {
+            padding: 11px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+
+        .alert.success { background: #DCEFE5; color: #1C6655; }
+        .alert.error   { background: #F6DDD8; color: #B3402F; }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .summary-box {
+            background: var(--white);
+            padding: 20px 22px;
+            border-radius: 12px;
+            border-top: 4px solid var(--gold);
+            box-shadow: 0 5px 20px rgba(16, 60, 53, 0.07);
+        }
+
+        .summary-box span {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+
+        .summary-box strong {
+            display: block;
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            margin-top: 4px;
+            color: var(--green-dark);
+        }
+
+        .summary-box.income  strong { color: #1C6655; }
+        .summary-box.expense strong { color: #B3402F; }
+
+        .dash-grid {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 22px;
+            align-items: start;
+        }
+
+        .panel {
+            background: var(--white);
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(16, 60, 53, 0.07);
+        }
+
+        .panel h2 {
+            font-family: 'Playfair Display', serif;
+            color: var(--green-dark);
+            font-size: 22px;
+            margin-bottom: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--green-dark);
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #D5CFC0;
+            border-radius: 7px;
+            background: #FCFBF8;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(28, 102, 85, 0.15);
+        }
+
+        .submit-btn {
+            width: 100%;
+            margin-top: 4px;
+            padding: 12px;
+            background: var(--green-dark);
+            color: var(--white);
+        }
+
+        .submit-btn:hover {
+            background: var(--green);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th {
+            text-align: left;
+            color: var(--muted);
+            font-size: 12px;
+            letter-spacing: 1px;
+            padding: 8px 6px;
+            border-bottom: 2px solid #EFE9DC;
+        }
+
+        td {
+            padding: 11px 6px;
+            border-bottom: 1px solid #EFE9DC;
+        }
+
+        td.amount { font-weight: 700; text-align: right; white-space: nowrap; }
+        th.amount { text-align: right; }
+        td.amount.income  { color: #1C6655; }
+        td.amount.expense { color: #B3402F; }
+
+        .panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .panel-head h2 {
+            margin-bottom: 0;
+        }
+
+        .view-all {
+            color: var(--green);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .view-all:hover {
+            color: var(--gold);
+        }
+
+        .budget-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 30px;
+            margin-bottom: 22px;
+        }
+
+        .budget-info {
+            flex: 1;
+        }
+
+        .budget-panel h2 {
+            margin-bottom: 8px;
+        }
+
+        .budget-line {
+            color: var(--text);
+            font-size: 15px;
+            margin-bottom: 10px;
+        }
+
+        .progress {
+            width: 100%;
+            height: 12px;
+            background: #EFE9DC;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.5s;
+        }
+
+        .progress-fill.good    { background: #1C6655; }
+        .progress-fill.warning { background: var(--gold); }
+        .progress-fill.danger  { background: #B3402F; }
+
+        .budget-note {
+            margin-top: 8px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .budget-form {
+            width: 250px;
+        }
+
+        .budget-form label {
+            display: block;
+            color: var(--green-dark);
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .budget-form input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #D5CFC0;
+            border-radius: 7px;
+            background: #FCFBF8;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            margin-bottom: 8px;
+        }
+
+        .budget-form input:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(28, 102, 85, 0.15);
+        }
+
+        td.actions {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .row-btn {
+            display: inline-block;
+            padding: 5px 11px;
+            border: 1px solid var(--green-dark);
+            border-radius: 6px;
+            background: transparent;
+            color: var(--green-dark);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .row-btn:hover {
+            background: var(--green-dark);
+            color: var(--white);
+        }
+
+        .row-btn.delete {
+            border-color: #B3402F;
+            color: #B3402F;
+            margin-left: 4px;
+        }
+
+        .row-btn.delete:hover {
+            background: #B3402F;
+            color: var(--white);
+        }
+
+        .empty {
+            color: var(--muted);
+            padding: 20px 0;
+            text-align: center;
+        }
+
+        @media (max-width: 900px) {
+            .dash-grid { grid-template-columns: 1fr; }
+            .budget-panel { flex-direction: column; align-items: stretch; gap: 16px; }
+            .budget-form { width: 100%; }
+        }
+
+        @media (max-width: 650px) {
+            .dashboard { padding: 25px 14px 30px; }
+            .summary { grid-template-columns: 1fr; }
+            .dashboard h1 { font-size: 26px; }
+            .hide-mobile { display: none; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <a href="index.html" class="logo">
+            Spend<span>Wise.</span>
+        </a>
+
+        <ul class="nav-links">
+            <li><a href="dashboard.html" class="active">Dashboard</a></li>
+            <li><a href="history.html">History</a></li>
+            <li><a href="reports.html">Reports</a></li>
+            <li><a href="profile.html">Profile</a></li>
+            <li><a href="#" id="logoutBtn" class="btn">Logout</a></li>
+        </ul>
+
+    </nav>
+
+    <section class="dashboard">
+
+        <h1 id="welcomeHeading">Welcome!</h1>
+        <p class="subtitle">Here is your money summary for this month.</p>
+
+        <div id="alertContainer"></div>
+
+        <!-- Summary -->
+        <div class="summary">
+            <div class="summary-box income">
+                <span>INCOME</span>
+                <strong id="sumIncome">₹0.00</strong>
+            </div>
+            <div class="summary-box expense">
+                <span>EXPENSES</span>
+                <strong id="sumExpense">₹0.00</strong>
+            </div>
+            <div class="summary-box">
+                <span>BALANCE</span>
+                <strong id="sumBalance">₹0.00</strong>
+            </div>
+        </div>
+
+        <!-- Monthly budget -->
+        <div class="panel budget-panel">
+
+            <div class="budget-info" id="budgetInfo"></div>
+
+            <form id="budgetForm" class="budget-form">
+                <label for="budget">Set budget for this month (₹)</label>
+                <input type="number" id="budget" name="amount" min="1" step="0.01" placeholder="Example: 20000" required>
+                <button type="submit" class="btn submit-btn">Save Budget</button>
+            </form>
+
+        </div>
+
+        <div class="dash-grid">
+
+            <!-- Add transaction form -->
+            <div class="panel">
+                <h2>Add Transaction</h2>
+
+                <form id="addTxForm">
+
+                    <div class="form-group">
+                        <label for="type">Type</label>
+                        <select id="type" name="type" required>
+                            <option value="expense">Expense</option>
+                            <option value="income">Income</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <select id="category" name="category_id" required></select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="amount">Amount (₹)</label>
+                        <input type="number" id="amount" name="amount" min="0.01" step="0.01" placeholder="0.00" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="date">Date</label>
+                        <input type="date" id="date" name="transaction_date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Note (optional)</label>
+                        <input type="text" id="description" name="description" maxlength="255" placeholder="Example: Lunch with friends">
+                    </div>
+
+                    <button type="submit" class="btn submit-btn">Add Transaction</button>
+
+                </form>
+            </div>
+
+            <!-- Latest transactions -->
+            <div class="panel">
+                <div class="panel-head">
+                    <h2>Recent Transactions</h2>
+                    <a href="history.html" class="view-all">View all &rarr;</a>
+                </div>
+
+                <div id="recentContainer"></div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <footer class="site-footer">
+
+        <p>
+            © 2026 SpendWise. All Rights Reserved.
+        </p>
+
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        const user = SpendWise.requireLogin();
+        if (user) {
+            SpendWise.bindLogout();
+
+            const categories = SpendWise.getCategories();
+            const typeSelect = document.getElementById('type');
+            const categorySelect = document.getElementById('category');
+            const dateInput = document.getElementById('date');
+            const alertContainer = document.getElementById('alertContainer');
+
+            document.getElementById('welcomeHeading').textContent = 'Welcome, ' + user.name + '!';
+            dateInput.value = SpendWise.todayISO();
+
+            function showAlert(text, type) {
+                alertContainer.innerHTML = `<div class="alert ${type}">${SpendWise.escapeHtml(text)}</div>`;
+            }
+
+            const flash = SpendWise.popFlash();
+            if (flash) {
+                showAlert(flash.text, flash.type);
+            }
+
+            function fillCategories() {
+                categorySelect.innerHTML = '';
+                categories
+                    .filter(c => c.type === typeSelect.value)
+                    .forEach(c => {
+                        const option = document.createElement('option');
+                        option.value = c.id;
+                        option.textContent = c.name;
+                        categorySelect.appendChild(option);
+                    });
+            }
+
+            typeSelect.addEventListener('change', fillCategories);
+            fillCategories();
+
+            function renderDashboard() {
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = now.getMonth() + 1;
+                const monthPrefix = SpendWise.currentMonthISO();
+
+                const allTxns = SpendWise.getUserTransactions(user.id);
+
+                // This month's totals
+                let income = 0;
+                let expense = 0;
+                allTxns.forEach(t => {
+                    if (t.date.startsWith(monthPrefix)) {
+                        if (t.type === 'income') income += t.amount;
+                        else expense += t.amount;
+                    }
+                });
+                const balance = income - expense;
+
+                document.getElementById('sumIncome').textContent = SpendWise.formatRupees(income);
+                document.getElementById('sumExpense').textContent = SpendWise.formatRupees(expense);
+                document.getElementById('sumBalance').textContent = SpendWise.formatRupees(balance);
+
+                // Budget panel
+                const budget = SpendWise.getBudget(user.id, year, month);
+                const budgetInput = document.getElementById('budget');
+                if (budget !== null) budgetInput.value = budget;
+
+                const monthTitle = SpendWise.formatMonthYear(year, now.getMonth());
+                const budgetInfo = document.getElementById('budgetInfo');
+
+                if (budget !== null && budget > 0) {
+                    const percent = Math.round((expense / budget) * 100);
+                    const bar = Math.min(100, percent);
+                    let level = 'good';
+                    if (percent >= 100) level = 'danger';
+                    else if (percent >= 80) level = 'warning';
+
+                    const note = expense > budget
+                        ? `You are over budget by ${SpendWise.formatRupees(expense - budget)}.`
+                        : `${SpendWise.formatRupees(budget - expense)} left to spend this month.`;
+
+                    budgetInfo.innerHTML = `
+                        <h2>Monthly Budget (${monthTitle})</h2>
+                        <p class="budget-line">
+                            Spent <strong>${SpendWise.formatRupees(expense)}</strong>
+                            of <strong>${SpendWise.formatRupees(budget)}</strong>
+                            (${percent}%)
+                        </p>
+                        <div class="progress">
+                            <div class="progress-fill ${level}" style="width: ${bar}%"></div>
+                        </div>
+                        <p class="budget-note">${note}</p>
+                    `;
+                } else {
+                    budgetInfo.innerHTML = `
+                        <h2>Monthly Budget (${monthTitle})</h2>
+                        <p class="budget-line">No budget set for this month. Set one to track your spending.</p>
+                    `;
+                }
+
+                // Latest 10 transactions
+                const recent = allTxns.slice(0, 10);
+                const recentContainer = document.getElementById('recentContainer');
+
+                if (recent.length === 0) {
+                    recentContainer.innerHTML = '<p class="empty">No transactions yet. Add your first one!</p>';
+                } else {
+                    const rowsHtml = recent.map(t => {
+                        const cat = SpendWise.getCategoryById(t.categoryId);
+                        const catName = cat ? cat.name : 'Unknown';
+                        const sign = t.type === 'income' ? '+' : '-';
+                        return `
+                            <tr>
+                                <td>${SpendWise.formatDate(t.date)}</td>
+                                <td>${SpendWise.escapeHtml(catName)}</td>
+                                <td class="hide-mobile">${SpendWise.escapeHtml(t.description)}</td>
+                                <td class="amount ${t.type}">${sign} ${SpendWise.formatRupees(t.amount)}</td>
+                                <td class="actions">
+                                    <a href="edit_transaction.html?id=${t.id}" class="row-btn">Edit</a>
+                                    <button type="button" class="row-btn delete" data-id="${t.id}">Delete</button>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+
+                    recentContainer.innerHTML = `
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>DATE</th>
+                                    <th>CATEGORY</th>
+                                    <th class="hide-mobile">NOTE</th>
+                                    <th class="amount">AMOUNT</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHtml}</tbody>
+                        </table>
+                    `;
+
+                    recentContainer.querySelectorAll('button.delete').forEach(btn => {
+                        btn.addEventListener('click', function () {
+                            if (confirm('Delete this transaction?')) {
+                                const res = SpendWise.deleteTransaction(user.id, this.dataset.id);
+                                showAlert(res.message, res.ok ? 'success' : 'error');
+                                renderDashboard();
+                            }
+                        });
+                    });
+                }
+            }
+
+            // Save budget
+            document.getElementById('budgetForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                const now = new Date();
+                const amount = document.getElementById('budget').value;
+                const res = SpendWise.setBudget(user.id, now.getFullYear(), now.getMonth() + 1, amount);
+                showAlert(res.message, res.ok ? 'success' : 'error');
+                renderDashboard();
+            });
+
+            // Add transaction
+            document.getElementById('addTxForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                const res = SpendWise.addTransaction(user.id, {
+                    type: typeSelect.value,
+                    categoryId: categorySelect.value,
+                    amount: document.getElementById('amount').value,
+                    date: dateInput.value,
+                    description: document.getElementById('description').value
+                });
+                showAlert(res.message, res.ok ? 'success' : 'error');
+                if (res.ok) {
+                    document.getElementById('amount').value = '';
+                    document.getElementById('description').value = '';
+                    renderDashboard();
+                }
+            });
+
+            renderDashboard();
+        }
+    </script>
+
+</body>
+</html>
