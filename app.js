@@ -4,10 +4,6 @@
    Works directly on GitHub Pages
    ============================================ */
 
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-
 const firebaseConfig = {
     apiKey: "AIzaSyAgJKXldCL6qOmc1DS4wgZO8lokULUzMeE",
     authDomain: "personal-expense-tracker-6b00d.firebaseapp.com",
