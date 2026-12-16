@@ -1,5 +1,5 @@
 /* ============================================
-   SPENDWISE - script.js
+   SPENDWISE - script.js (Firebase Async Connected)
    JavaScript for the Login / Register page.
    ============================================ */
 
@@ -40,7 +40,12 @@ if (document.getElementById('loginForm')) {
         loginForm.classList.remove('active');
     }
 
-    function showStatus(code) {
+    function showStatus(code, customMsg) {
+        if (customMsg && (!code || !messages[code])) {
+            registerMessage.className = 'form-message';
+            registerMessage.textContent = customMsg;
+            return;
+        }
         if (!code || !messages[code]) return;
         const [text, type, tab] = messages[code];
         const box = tab === 'login' ? loginMessage : registerMessage;
@@ -63,14 +68,22 @@ if (document.getElementById('loginForm')) {
         }
     });
 
-    // Handle Login submit
-    loginForm.addEventListener('submit', function (event) {
+    // Handle Login submit (Async for Firebase)
+    loginForm.addEventListener('submit', async function (event) {
         event.preventDefault();
         loginMessage.textContent = '';
 
+        const btn = loginForm.querySelector('.submit-btn');
+        const origText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Logging in...';
+
         const email = document.getElementById('loginEmail').value;
         const password = document.getElementById('loginPassword').value;
-        const result = SpendWise.login(email, password);
+        const result = await SpendWise.login(email, password);
+
+        btn.disabled = false;
+        btn.textContent = origText;
 
         if (result.ok) {
             window.location.href = 'dashboard.html';
@@ -79,22 +92,31 @@ if (document.getElementById('loginForm')) {
         }
     });
 
-    // Handle Register submit
-    registerForm.addEventListener('submit', function (event) {
+    // Handle Register submit (Async for Firebase)
+    registerForm.addEventListener('submit', async function (event) {
         event.preventDefault();
         registerMessage.textContent = '';
+
+        const btn = registerForm.querySelector('.submit-btn');
+        const origText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Creating account...';
 
         const name = document.getElementById('regName').value;
         const email = document.getElementById('regEmail').value;
         const password = document.getElementById('regPassword').value;
         const confirm = document.getElementById('regConfirm').value;
 
-        const result = SpendWise.register(name, email, password, confirm);
+        const result = await SpendWise.register(name, email, password, confirm);
+
+        btn.disabled = false;
+        btn.textContent = origText;
+
         if (result.ok) {
             registerForm.reset();
             showStatus('registered');
         } else {
-            showStatus(result.status);
+            showStatus(result.status, result.message);
         }
     });
 
