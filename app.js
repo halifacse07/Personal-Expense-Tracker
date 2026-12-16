@@ -1,12 +1,30 @@
 /* ============================================
-   SPENDWISE - app.js
-   Client-side storage & auth engine (localStorage)
-   Works directly on GitHub Pages without PHP/MySQL
+   SPENDWISE - app.js (Firebase Connected)
+   Uses Firebase Auth + Firestore with local cache
+   Works directly on GitHub Pages
    ============================================ */
+
+const firebaseConfig = {
+    apiKey: "AIzaSyAgJKXldCL6qOmc1DS4wgZO8lokULUzMeE",
+    authDomain: "personal-expense-tracker-6b00d.firebaseapp.com",
+    projectId: "personal-expense-tracker-6b00d",
+    storageBucket: "personal-expense-tracker-6b00d.firebasestorage.app",
+    messagingSenderId: "1027735493885",
+    appId: "1:1027735493885:web:0eddbd0172881f36d07294",
+    measurementId: "G-Z07RJZDXQY"
+};
+
+// Initialize Firebase (Compat SDK)
+if (typeof firebase !== 'undefined' && !firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+
+const fbAuth = typeof firebase !== 'undefined' ? firebase.auth() : null;
+const fbDb = typeof firebase !== 'undefined' ? firebase.firestore() : null;
 
 const SpendWise = (function () {
     const KEYS = {
-        USERS: 'spendwise_users',
+        USER: 'spendwise_current_user',
         SESSION: 'spendwise_session',
         TXNS: 'spendwise_transactions',
         BUDGETS: 'spendwise_budgets',
@@ -46,20 +64,6 @@ const SpendWise = (function () {
 
     function writeJSON(key, value) {
         localStorage.setItem(key, JSON.stringify(value));
-    }
-
-    // Simple deterministic hash for localStorage password storage (works on file:// and https://)
-    function hashPassword(str) {
-        let h1 = 0xdeadbeef ^ str.length;
-        let h2 = 0x41c6ce57 ^ str.length;
-        for (let i = 0; i < str.length; i++) {
-            const ch = str.charCodeAt(i);
-            h1 = Math.imul(h1 ^ ch, 2654435761);
-            h2 = Math.imul(h2 ^ ch, 1597334677);
-        }
-        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-        return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
     }
 
     function escapeHtml(str) {
@@ -123,20 +127,35 @@ const SpendWise = (function () {
         return msg;
     }
 
+    // ---- Cloud Sync Helper ----
+    async function syncFromCloud(userId) {
+        if (!fbDb || !userId) return;
+        try {
+            // 1. Fetch Transactions
+            const txnSnap = await fbDb.collection('users').doc(userId).collection('transactions').get();
+            const txns = [];
+            txnSnap.forEach(doc => txns.push(doc.data()));
+            writeJSON(KEYS.TXNS, txns);
+
+            // 2. Fetch Budgets
+            const budgetSnap = await fbDb.collection('users').doc(userId).collection('budgets').get();
+            const budgets = {};
+            budgetSnap.forEach(doc => {
+                budgets[doc.id] = doc.data().amount;
+            });
+            writeJSON(KEYS.BUDGETS, budgets);
+        } catch (err) {
+            console.error('Firebase sync error:', err);
+        }
+    }
+
     // ---- Auth & Session ----
-    function getUsers() {
-        return readJSON(KEYS.USERS, []);
-    }
-
-    function saveUsers(users) {
-        writeJSON(KEYS.USERS, users);
-    }
-
     function getSession() {
         const sess = readJSON(KEYS.SESSION, null);
         if (!sess) return null;
         if (Date.now() - sess.lastActivity > IDLE_LIMIT_MS) {
             localStorage.removeItem(KEYS.SESSION);
+            localStorage.removeItem(KEYS.USER);
             return { expired: true };
         }
         sess.lastActivity = Date.now();
@@ -154,8 +173,8 @@ const SpendWise = (function () {
             window.location.href = 'login.html?status=session_expired';
             return null;
         }
-        const user = getUsers().find(u => u.id === sess.userId);
-        if (!user) {
+        const user = readJSON(KEYS.USER, null);
+        if (!user || user.id !== sess.userId) {
             localStorage.removeItem(KEYS.SESSION);
             window.location.href = 'login.html';
             return null;
@@ -163,7 +182,7 @@ const SpendWise = (function () {
         return user;
     }
 
-    function register(name, email, password, confirmPassword) {
+    async function register(name, email, password, confirmPassword) {
         name = (name || '').trim().slice(0, 100);
         email = (email || '').trim().toLowerCase();
 
@@ -180,65 +199,84 @@ const SpendWise = (function () {
             return { ok: false, status: 'mismatch' };
         }
 
-        const users = getUsers();
-        if (users.some(u => u.email === email)) {
-            return { ok: false, status: 'email_exists' };
+        try {
+            const cred = await fbAuth.createUserWithEmailAndPassword(email, password);
+            const uid = cred.user.uid;
+            const newUser = {
+                id: uid,
+                name,
+                email,
+                createdAt: todayISO()
+            };
+            await fbDb.collection('users').doc(uid).set(newUser);
+            return { ok: true, status: 'registered' };
+        } catch (err) {
+            if (err.code === 'auth/email-already-in-use') {
+                return { ok: false, status: 'email_exists' };
+            }
+            console.error(err);
+            return { ok: false, status: 'error', message: err.message };
         }
-
-        const newUser = {
-            id: Date.now(),
-            name,
-            email,
-            passwordHash: hashPassword(password),
-            createdAt: todayISO()
-        };
-        users.push(newUser);
-        saveUsers(users);
-        return { ok: true, status: 'registered' };
     }
 
-    function login(email, password) {
+    async function login(email, password) {
         email = (email || '').trim().toLowerCase();
         if (!email || !password) {
             return { ok: false, status: 'login_empty' };
         }
-        const users = getUsers();
-        const user = users.find(u => u.email === email && u.passwordHash === hashPassword(password));
-        if (!user) {
+
+        try {
+            const cred = await fbAuth.signInWithEmailAndPassword(email, password);
+            const uid = cred.user.uid;
+
+            // Get user profile from Firestore
+            const doc = await fbDb.collection('users').doc(uid).get();
+            const user = doc.exists ? doc.data() : { id: uid, name: email.split('@')[0], email, createdAt: todayISO() };
+
+            writeJSON(KEYS.USER, user);
+            writeJSON(KEYS.SESSION, {
+                userId: uid,
+                lastActivity: Date.now()
+            });
+
+            // Download user's transactions & budgets from Firestore
+            await syncFromCloud(uid);
+
+            return { ok: true, user };
+        } catch (err) {
+            console.error(err);
             return { ok: false, status: 'invalid_login' };
         }
-        writeJSON(KEYS.SESSION, {
-            userId: user.id,
-            lastActivity: Date.now()
-        });
-        return { ok: true, user };
     }
 
     function logout() {
+        if (fbAuth) fbAuth.signOut();
         localStorage.removeItem(KEYS.SESSION);
+        localStorage.removeItem(KEYS.USER);
+        localStorage.removeItem(KEYS.TXNS);
+        localStorage.removeItem(KEYS.BUDGETS);
         window.location.href = 'login.html?status=logged_out';
     }
 
     function updateUserName(userId, newName) {
         newName = (newName || '').trim().slice(0, 100);
         if (!newName) return { ok: false, message: 'Name cannot be empty.' };
-        const users = getUsers();
-        const idx = users.findIndex(u => u.id === userId);
-        if (idx === -1) return { ok: false, message: 'User not found.' };
-        users[idx].name = newName;
-        saveUsers(users);
+
+        const user = readJSON(KEYS.USER, null);
+        if (!user || user.id !== userId) return { ok: false, message: 'User not found.' };
+
+        user.name = newName;
+        writeJSON(KEYS.USER, user);
+
+        if (fbDb) {
+            fbDb.collection('users').doc(userId).update({ name: newName }).catch(console.error);
+        }
         return { ok: true, message: 'Your name has been updated.' };
     }
 
-    function changePassword(userId, currentPassword, newPassword, confirmPassword) {
+    async function changePassword(userId, currentPassword, newPassword, confirmPassword) {
         if (!currentPassword || !newPassword || !confirmPassword) {
             return { ok: false, message: 'Please fill all the password fields.' };
-        }
-        const users = getUsers();
-        const idx = users.findIndex(u => u.id === userId);
-        if (idx === -1) return { ok: false, message: 'User not found.' };
-        if (users[idx].passwordHash !== hashPassword(currentPassword)) {
-            return { ok: false, message: 'Current password is wrong.' };
         }
         if (newPassword.length < 6) {
             return { ok: false, message: 'New password must be at least 6 characters.' };
@@ -246,9 +284,16 @@ const SpendWise = (function () {
         if (newPassword !== confirmPassword) {
             return { ok: false, message: 'New passwords do not match.' };
         }
-        users[idx].passwordHash = hashPassword(newPassword);
-        saveUsers(users);
-        return { ok: true, message: 'Your password has been changed.' };
+        try {
+            const fbUser = fbAuth.currentUser;
+            if (!fbUser) return { ok: false, message: 'Please log in again to change password.' };
+            const cred = firebase.auth.EmailAuthProvider.credential(fbUser.email, currentPassword);
+            await fbUser.reauthenticateWithCredential(cred);
+            await fbUser.updatePassword(newPassword);
+            return { ok: true, message: 'Your password has been changed.' };
+        } catch (err) {
+            return { ok: false, message: 'Current password is wrong or session expired.' };
+        }
     }
 
     // ---- Categories ----
@@ -290,8 +335,8 @@ const SpendWise = (function () {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) {
             return { ok: false, message: 'Please choose a valid date.' };
         }
-        const all = getAllTransactions();
-        all.push({
+
+        const newTxn = {
             id: Date.now() + Math.floor(Math.random() * 1000),
             userId,
             type,
@@ -299,8 +344,18 @@ const SpendWise = (function () {
             amount: Math.round(amt * 100) / 100,
             date,
             description: (description || '').trim().slice(0, 255)
-        });
+        };
+
+        const all = getAllTransactions();
+        all.push(newTxn);
         writeJSON(KEYS.TXNS, all);
+
+        if (fbDb) {
+            fbDb.collection('users').doc(userId)
+                .collection('transactions').doc(String(newTxn.id))
+                .set(newTxn).catch(console.error);
+        }
+
         return { ok: true, message: 'Transaction added.' };
     }
 
@@ -316,12 +371,14 @@ const SpendWise = (function () {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) {
             return { ok: false, message: 'Please choose a valid date.' };
         }
+
         const all = getAllTransactions();
         const idx = all.findIndex(t => t.userId === userId && Number(t.id) === Number(id));
         if (idx === -1) {
             return { ok: false, message: 'Transaction not found.' };
         }
-        all[idx] = {
+
+        const updatedTxn = {
             ...all[idx],
             type,
             categoryId: Number(categoryId),
@@ -329,7 +386,16 @@ const SpendWise = (function () {
             date,
             description: (description || '').trim().slice(0, 255)
         };
+
+        all[idx] = updatedTxn;
         writeJSON(KEYS.TXNS, all);
+
+        if (fbDb) {
+            fbDb.collection('users').doc(userId)
+                .collection('transactions').doc(String(id))
+                .set(updatedTxn).catch(console.error);
+        }
+
         return { ok: true, message: 'Transaction updated.' };
     }
 
@@ -340,6 +406,13 @@ const SpendWise = (function () {
             return { ok: false, message: 'Transaction not found.' };
         }
         writeJSON(KEYS.TXNS, filtered);
+
+        if (fbDb) {
+            fbDb.collection('users').doc(userId)
+                .collection('transactions').doc(String(id))
+                .delete().catch(console.error);
+        }
+
         return { ok: true, message: 'Transaction deleted.' };
     }
 
@@ -357,12 +430,19 @@ const SpendWise = (function () {
         }
         const budgets = readJSON(KEYS.BUDGETS, {});
         const key = `${userId}_${year}_${month1to12}`;
-        budgets[key] = Math.round(amt * 100) / 100;
+        const rounded = Math.round(amt * 100) / 100;
+        budgets[key] = rounded;
         writeJSON(KEYS.BUDGETS, budgets);
+
+        if (fbDb) {
+            fbDb.collection('users').doc(userId)
+                .collection('budgets').doc(key)
+                .set({ amount: rounded }).catch(console.error);
+        }
+
         return { ok: true, message: 'Monthly budget saved.' };
     }
 
-    // Attach logout handler if #logoutBtn exists
     function bindLogout() {
         const btn = document.getElementById('logoutBtn');
         if (btn) {
@@ -398,6 +478,7 @@ const SpendWise = (function () {
         deleteTransaction,
         getBudget,
         setBudget,
-        bindLogout
+        bindLogout,
+        syncFromCloud
     };
 })();
