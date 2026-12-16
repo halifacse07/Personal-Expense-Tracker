@@ -1,5 +1,5 @@
 /* ============================================
-   SPENDWISE - script.js (Firebase Async Connected)
+   SPENDWISE - script.js
    JavaScript for the Login / Register page.
    ============================================ */
 
@@ -68,7 +68,6 @@ if (document.getElementById('loginForm')) {
         }
     });
 
-    // Handle Login submit (Async for Firebase)
     loginForm.addEventListener('submit', async function (event) {
         event.preventDefault();
         loginMessage.textContent = '';
@@ -88,11 +87,10 @@ if (document.getElementById('loginForm')) {
         if (result.ok) {
             window.location.href = 'dashboard.html';
         } else {
-            showStatus(result.status);
+            showStatus(result.status, result.message);
         }
     });
 
-    // Handle Register submit (Async for Firebase)
     registerForm.addEventListener('submit', async function (event) {
         event.preventDefault();
         registerMessage.textContent = '';
@@ -120,7 +118,6 @@ if (document.getElementById('loginForm')) {
         }
     });
 
-    // Read ?status=... if redirected from another page
     const params = new URLSearchParams(window.location.search);
     const status = params.get('status');
 
@@ -128,7 +125,6 @@ if (document.getElementById('loginForm')) {
         showStatus(status);
         window.history.replaceState({}, '', 'login.html');
     } else {
-        // Already logged in? Go straight to the dashboard
         const sess = SpendWise.getSession();
         if (sess && !sess.expired) {
             window.location.href = 'dashboard.html';
